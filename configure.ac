@@ -2,7 +2,7 @@ AC_PREREQ([2.71])
 
 AC_INIT(
   [libvsgpt],
-  [20261028],
+  [20261115],
   [https://github.com/libyal/libvsgpt/issues])
 
 AC_CONFIG_SRCDIR(
