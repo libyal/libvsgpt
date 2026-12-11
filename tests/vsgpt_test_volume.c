@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <narrow_string.h>
 #include <system_string.h>
 #include <types.h>
@@ -41,6 +42,7 @@
 #include "vsgpt_test_unused.h"
 
 #if defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT )
+#include "../libvsgpt/libvsgpt_definitions.h"
 #include "../libvsgpt/libvsgpt_io_handle.h"
 #include "../libvsgpt/libvsgpt_partition_table_header.h"
 #include "../libvsgpt/libvsgpt_volume.h"
@@ -1742,6 +1744,1228 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libvsgpt_internal_volume_get_partition_values_by_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int vsgpt_test_internal_volume_get_partition_values_by_identifier(
+     libvsgpt_volume_t *volume )
+{
+	libcerror_error_t *error                      = NULL;
+	libvsgpt_partition_t *partition               = NULL;
+	libvsgpt_partition_values_t *partition_values = NULL;
+	uint32_t entry_index                          = 0;
+	int number_of_partitions                      = 0;
+	int partition_index                           = 0;
+	int result                                    = 0;
+
+	/* Test regular cases
+	 */
+	result = libvsgpt_volume_get_number_of_partitions(
+	          volume,
+	          &number_of_partitions,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	if( number_of_partitions > 0 )
+	{
+		for( partition_index = 0;
+		     partition_index < number_of_partitions;
+		     partition_index++ )
+		{
+			result = libvsgpt_volume_get_partition_by_index(
+			          volume,
+			          partition_index,
+			          &partition,
+			          &error );
+
+			VSGPT_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+			VSGPT_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+
+			VSGPT_TEST_ASSERT_IS_NOT_NULL(
+				 "partition",
+				 partition );
+
+			result = libvsgpt_partition_get_entry_index(
+			          partition,
+			          &entry_index,
+			          &error );
+
+			VSGPT_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+			VSGPT_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+
+			result = libvsgpt_partition_free(
+			          &partition,
+			          &error );
+
+			VSGPT_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+			VSGPT_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+
+			result = libvsgpt_internal_volume_get_partition_values_by_identifier(
+			          (libvsgpt_internal_volume_t *) volume,
+			          entry_index,
+			          &partition_values,
+			          &error );
+
+			VSGPT_TEST_ASSERT_EQUAL_INT(
+				 "result",
+				 result,
+				 1 );
+
+			VSGPT_TEST_ASSERT_IS_NULL(
+				 "error",
+				 error );
+
+			VSGPT_TEST_ASSERT_IS_NOT_NULL(
+				 "partition_values",
+				 partition_values );
+
+			/* The partition values are owned by the volume
+			 * and should not be freed here
+			 */
+			partition_values = NULL;
+		}
+		result = libvsgpt_internal_volume_get_partition_values_by_identifier(
+		          (libvsgpt_internal_volume_t *) volume,
+		          0xffffffffUL,
+		          &partition_values,
+		          &error );
+
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		VSGPT_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		VSGPT_TEST_ASSERT_IS_NULL(
+		 "partition_values",
+		 partition_values );
+	}
+	/* Test error cases
+	 */
+	result = libvsgpt_internal_volume_get_partition_values_by_identifier(
+	          NULL,
+	          0,
+	          &partition_values,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_internal_volume_get_partition_values_by_identifier(
+	          (libvsgpt_internal_volume_t *) volume,
+	          0,
+	          NULL,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libvsgpt_internal_volume_read_partition_entries function
+ * Returns 1 if successful or 0 if not
+ */
+int vsgpt_test_internal_volume_read_partition_entries(
+     const system_character_t *source )
+{
+	libbfio_handle_t *file_io_handle                         = NULL;
+	libcerror_error_t *error                                 = NULL;
+	libvsgpt_volume_t *volume                                = NULL;
+	libvsgpt_volume_t *volume_without_partition_table_header = NULL;
+	off64_t entries_file_offset                              = 0;
+	size_t string_length                                     = 0;
+	uint32_t bytes_per_sector                                = 0;
+	uint32_t number_of_partition_entries                     = 0;
+	uint32_t partition_entry_data_size                       = 0;
+	int number_of_partitions                                 = 0;
+	int updated_number_of_partitions                         = 0;
+	int result                                               = 0;
+
+	/* Initialize test
+	 */
+	result = libbfio_file_initialize(
+	          &file_io_handle,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	string_length = system_string_length(
+	                 source );
+
+#if defined( HAVE_WIDE_SYSTEM_CHARACTER )
+	result = libbfio_file_set_name_wide(
+	          file_io_handle,
+	          source,
+	          string_length,
+	          &error );
+#else
+	result = libbfio_file_set_name(
+	          file_io_handle,
+	          source,
+	          string_length,
+	          &error );
+#endif
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_open(
+	          file_io_handle,
+	          LIBBFIO_ACCESS_FLAG_READ,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_volume_initialize(
+	          &volume,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "volume",
+	 volume );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libvsgpt_volume_open_file_io_handle(
+	          volume,
+	          file_io_handle,
+	          LIBVSGPT_OPEN_READ,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_volume_get_bytes_per_sector(
+	          volume,
+	          &bytes_per_sector,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_volume_get_number_of_partitions(
+	          volume,
+	          &number_of_partitions,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	entries_file_offset = (off64_t) ( ( (libvsgpt_internal_volume_t *) volume )->partition_table_header->partition_entries_start_block_number * (uint64_t) bytes_per_sector );
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          entries_file_offset,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_volume_get_number_of_partitions(
+	          volume,
+	          &updated_number_of_partitions,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	if( number_of_partitions > 0 )
+	{
+		VSGPT_TEST_ASSERT_GREATER_THAN_INT(
+		 "updated_number_of_partitions",
+		 updated_number_of_partitions,
+		 number_of_partitions );
+	}
+	/* Test error cases
+	 */
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          NULL,
+	          file_io_handle,
+	          entries_file_offset,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          NULL,
+	          entries_file_offset,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          (off64_t) 0x100000000,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_volume_initialize(
+	          &volume_without_partition_table_header,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "volume_without_partition_table_header",
+	 volume_without_partition_table_header );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume_without_partition_table_header,
+	          file_io_handle,
+	          entries_file_offset,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_volume_free(
+	          &volume_without_partition_table_header,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "volume_without_partition_table_header",
+	 volume_without_partition_table_header );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	partition_entry_data_size = ( (libvsgpt_internal_volume_t *) volume )->partition_table_header->partition_entry_data_size;
+
+	( (libvsgpt_internal_volume_t *) volume )->partition_table_header->partition_entry_data_size = 64;
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          entries_file_offset,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	( (libvsgpt_internal_volume_t *) volume )->partition_table_header->partition_entry_data_size = partition_entry_data_size;
+
+	number_of_partition_entries = ( (libvsgpt_internal_volume_t *) volume )->partition_table_header->number_of_partition_entries;
+
+	( (libvsgpt_internal_volume_t *) volume )->partition_table_header->number_of_partition_entries = 257;
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          entries_file_offset,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	( (libvsgpt_internal_volume_t *) volume )->partition_table_header->number_of_partition_entries = number_of_partition_entries;
+
+	( (libvsgpt_internal_volume_t *) volume )->partition_table_header->number_of_partition_entries = 0;
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          entries_file_offset,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	( (libvsgpt_internal_volume_t *) volume )->partition_table_header->number_of_partition_entries = number_of_partition_entries;
+
+#if defined( HAVE_VSGPT_TEST_MEMORY )
+
+	/* Test libvsgpt_internal_volume_read_partition_entries with malloc failing
+	 */
+	vsgpt_test_malloc_attempts_before_fail = 0;
+
+	result = libvsgpt_internal_volume_read_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          entries_file_offset,
+	          &error );
+
+	if( vsgpt_test_malloc_attempts_before_fail != -1 )
+	{
+		vsgpt_test_malloc_attempts_before_fail = -1;
+	}
+	else
+	{
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VSGPT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_VSGPT_TEST_MEMORY ) */
+
+	/* Clean up
+	 */
+	result = libvsgpt_volume_free(
+	          &volume,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "volume",
+	 volume );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_close(
+	          file_io_handle,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfio_handle_free(
+	          &file_io_handle,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+         "file_io_handle",
+         file_io_handle );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( volume != NULL )
+	{
+		libvsgpt_volume_free(
+		 &volume,
+		 NULL );
+	}
+	if( volume_without_partition_table_header != NULL )
+	{
+		libvsgpt_volume_free(
+		 &volume_without_partition_table_header,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libvsgpt_internal_volume_read_mbr_partition_entries function
+ * Returns 1 if successful or 0 if not
+ */
+int vsgpt_test_internal_volume_read_mbr_partition_entries(
+     void )
+{
+	uint8_t mbr_double_extended_data[ 1536 ];
+	uint8_t mbr_extended_data[ 1536 ];
+	uint8_t mbr_out_of_bounds_data[ 512 ];
+
+	void *memset_result                 = NULL;
+	libbfio_handle_t *file_io_handle    = NULL;
+	libcerror_error_t *error            = NULL;
+	libvsgpt_boot_record_t *boot_record = NULL;
+	libvsgpt_volume_t *volume           = NULL;
+	int result                          = 0;
+
+	/* Initialize test
+	 *
+	 * Create synthetic disk images that are used to test the reading of
+	 * master boot record (MBR) partition entries, including an extended
+	 * partition entry that refers to an extended partition record (EPR)
+	 * at sector 2 (byte offset 1024)
+	 */
+	memset_result = memory_set(
+	                mbr_extended_data,
+	                0,
+	                sizeof( mbr_extended_data ) );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	/* MBR partition entry 0: type 0x05 (extended), start LBA 2
+	 */
+	mbr_extended_data[ 450 ] = 0x05;
+	mbr_extended_data[ 454 ] = 0x02;
+
+	/* MBR boot signature
+	 */
+	mbr_extended_data[ 510 ] = 0x55;
+	mbr_extended_data[ 511 ] = 0xaa;
+
+	/* EPR boot signature at byte offset 1024
+	 */
+	mbr_extended_data[ 1534 ] = 0x55;
+	mbr_extended_data[ 1535 ] = 0xaa;
+
+	memset_result = memory_set(
+	                mbr_double_extended_data,
+	                0,
+	                sizeof( mbr_double_extended_data ) );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	/* MBR partition entries 0 and 1: type 0x05 (extended), start LBA 2
+	 */
+	mbr_double_extended_data[ 450 ] = 0x05;
+	mbr_double_extended_data[ 454 ] = 0x02;
+	mbr_double_extended_data[ 466 ] = 0x05;
+	mbr_double_extended_data[ 470 ] = 0x02;
+
+	/* MBR boot signature
+	 */
+	mbr_double_extended_data[ 510 ] = 0x55;
+	mbr_double_extended_data[ 511 ] = 0xaa;
+
+	/* EPR boot signature at byte offset 1024
+	 */
+	mbr_double_extended_data[ 1534 ] = 0x55;
+	mbr_double_extended_data[ 1535 ] = 0xaa;
+
+	memset_result = memory_set(
+	                mbr_out_of_bounds_data,
+	                0,
+	                sizeof( mbr_out_of_bounds_data ) );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	/* MBR partition entry 0: type 0x05 (extended), start LBA 0x10000000
+	 */
+	mbr_out_of_bounds_data[ 450 ] = 0x05;
+	mbr_out_of_bounds_data[ 457 ] = 0x10;
+
+	/* MBR boot signature
+	 */
+	mbr_out_of_bounds_data[ 510 ] = 0x55;
+	mbr_out_of_bounds_data[ 511 ] = 0xaa;
+
+	/* Test regular cases
+	 */
+	result = vsgpt_test_open_file_io_handle(
+	          &file_io_handle,
+	          mbr_extended_data,
+	          sizeof( mbr_extended_data ),
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_volume_initialize(
+	          &volume,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "volume",
+	 volume );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_initialize(
+	          &boot_record,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "boot_record",
+	 boot_record );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_read_data(
+	          boot_record,
+	          mbr_extended_data,
+	          512,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* The extended partition entry refers to an EPR at byte offset 1024
+	 * that contains only empty partition entries
+	 */
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          0,
+	          boot_record,
+	          1,
+	          0,
+	          0,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          1024,
+	          boot_record,
+	          1,
+	          0,
+	          0,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test error cases
+	 */
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          NULL,
+	          file_io_handle,
+	          0,
+	          boot_record,
+	          1,
+	          0,
+	          0,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          0,
+	          boot_record,
+	          1,
+	          0,
+	          -1,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          0,
+	          boot_record,
+	          1,
+	          0,
+	          LIBVSGPT_MAXIMUM_RECURSION_DEPTH + 1,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          0,
+	          NULL,
+	          1,
+	          0,
+	          0,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test with more than 1 extended partition entry per table
+	 */
+	result = vsgpt_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = vsgpt_test_open_file_io_handle(
+	          &file_io_handle,
+	          mbr_double_extended_data,
+	          sizeof( mbr_double_extended_data ),
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_free(
+	          &boot_record,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "boot_record",
+	 boot_record );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_initialize(
+	          &boot_record,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "boot_record",
+	 boot_record );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_read_data(
+	          boot_record,
+	          mbr_double_extended_data,
+	          512,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          0,
+	          boot_record,
+	          1,
+	          0,
+	          0,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test with the extended partition record located beyond the end of the file
+	 * this causes the bytes per sector to be increased until the read fails
+	 */
+	result = vsgpt_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = vsgpt_test_open_file_io_handle(
+	          &file_io_handle,
+	          mbr_out_of_bounds_data,
+	          sizeof( mbr_out_of_bounds_data ),
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_free(
+	          &boot_record,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "boot_record",
+	 boot_record );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_initialize(
+	          &boot_record,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "boot_record",
+	 boot_record );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_boot_record_read_data(
+	          boot_record,
+	          mbr_out_of_bounds_data,
+	          512,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_internal_volume_read_mbr_partition_entries(
+	          (libvsgpt_internal_volume_t *) volume,
+	          file_io_handle,
+	          0,
+	          boot_record,
+	          1,
+	          0,
+	          0,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libvsgpt_boot_record_free(
+	          &boot_record,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "boot_record",
+	 boot_record );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_volume_free(
+	          &volume,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "volume",
+	 volume );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = vsgpt_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( boot_record != NULL )
+	{
+		libvsgpt_boot_record_free(
+		 &boot_record,
+		 NULL );
+	}
+	if( volume != NULL )
+	{
+		libvsgpt_volume_free(
+		 &volume,
+		 NULL );
+	}
+	if( file_io_handle != NULL )
+	{
+		libbfio_handle_free(
+		 &file_io_handle,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT ) */
 
 /* Tests the libvsgpt_volume_signal_abort function
@@ -1956,6 +3180,224 @@ int vsgpt_test_volume_get_bytes_per_sector(
 	result = libvsgpt_volume_get_bytes_per_sector(
 	          volume,
 	          &bytes_per_sector,
+	          &error );
+
+	if( vsgpt_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
+	{
+		vsgpt_test_pthread_rwlock_unlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VSGPT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_VSGPT_TEST_RWLOCK_HOOK ) */
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libvsgpt_volume_get_disk_identifier function
+ * Returns 1 if successful or 0 if not
+ */
+int vsgpt_test_volume_get_disk_identifier(
+     libvsgpt_volume_t *volume )
+{
+	libcerror_error_t *error                                 = NULL;
+	libvsgpt_volume_t *volume_without_partition_table_header = NULL;
+	uint8_t guid_data[ 16 ];
+	int result                                               = 0;
+
+	/* Test regular cases
+	 */
+	result = libvsgpt_volume_get_disk_identifier(
+	          volume,
+	          guid_data,
+	          16,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT )
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "memory_compare",
+	 memory_compare(
+	  guid_data,
+	  ( (libvsgpt_internal_volume_t *) volume )->partition_table_header->disk_identifier,
+	  16 ),
+	 0 );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT ) */
+
+	/* Test error cases
+	 */
+	result = libvsgpt_volume_get_disk_identifier(
+	          NULL,
+	          guid_data,
+	          16,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_volume_get_disk_identifier(
+	          volume,
+	          NULL,
+	          16,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_volume_get_disk_identifier(
+	          volume,
+	          guid_data,
+	          15,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_volume_initialize(
+	          &volume_without_partition_table_header,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "volume_without_partition_table_header",
+	 volume_without_partition_table_header );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libvsgpt_volume_get_disk_identifier(
+	          volume_without_partition_table_header,
+	          guid_data,
+	          16,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libvsgpt_volume_free(
+	          &volume_without_partition_table_header,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "volume_without_partition_table_header",
+	 volume_without_partition_table_header );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#if defined( HAVE_VSGPT_TEST_RWLOCK_HOOK )
+
+	/* Test libvsgpt_volume_get_disk_identifier with pthread_rwlock_rdlock failing in libcthreads_read_write_lock_grab_for_read
+	 */
+	vsgpt_test_pthread_rwlock_rdlock_attempts_before_fail = 0;
+
+	result = libvsgpt_volume_get_disk_identifier(
+	          volume,
+	          guid_data,
+	          16,
+	          &error );
+
+	if( vsgpt_test_pthread_rwlock_rdlock_attempts_before_fail != -1 )
+	{
+		vsgpt_test_pthread_rwlock_rdlock_attempts_before_fail = -1;
+	}
+	else
+	{
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VSGPT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test libvsgpt_volume_get_disk_identifier with pthread_rwlock_unlock failing in libcthreads_read_write_lock_release_for_read
+	 */
+	vsgpt_test_pthread_rwlock_unlock_attempts_before_fail = 0;
+
+	result = libvsgpt_volume_get_disk_identifier(
+	          volume,
+	          guid_data,
+	          16,
 	          &error );
 
 	if( vsgpt_test_pthread_rwlock_unlock_attempts_before_fail != -1 )
@@ -2744,6 +4186,14 @@ int main(
 	 "libvsgpt_volume_free",
 	 vsgpt_test_volume_free );
 
+#if defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT )
+
+	VSGPT_TEST_RUN(
+	 "libvsgpt_internal_volume_read_mbr_partition_entries",
+	 vsgpt_test_internal_volume_read_mbr_partition_entries );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT ) */
+
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 	if( source != NULL )
 	{
@@ -2844,9 +4294,10 @@ int main(
 		 vsgpt_test_internal_volume_read_partition_table_headers,
 		 source );
 
-		/* TODO add tests for libvsgpt_internal_volume_read_partition_entries */
-
-		/* TODO add tests for libvsgpt_internal_volume_read_mbr_partition_entries */
+		VSGPT_TEST_RUN_WITH_ARGS(
+		 "libvsgpt_internal_volume_read_partition_entries",
+		 vsgpt_test_internal_volume_read_partition_entries,
+		 source );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT ) */
 
@@ -2880,7 +4331,10 @@ int main(
 		 vsgpt_test_volume_get_bytes_per_sector,
 		 volume );
 
-		/* TODO add tests for libvsgpt_volume_get_disk_identifier */
+		VSGPT_TEST_RUN_WITH_ARGS(
+		 "libvsgpt_volume_get_disk_identifier",
+		 vsgpt_test_volume_get_disk_identifier,
+		 volume );
 
 		VSGPT_TEST_RUN_WITH_ARGS(
 		 "libvsgpt_volume_get_number_of_partitions",
@@ -2892,7 +4346,14 @@ int main(
 		 vsgpt_test_volume_get_partition_by_index,
 		 volume );
 
-		/* TODO add tests for libvsgpt_internal_volume_get_partition_values_by_identifier */
+#if defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT )
+
+		VSGPT_TEST_RUN_WITH_ARGS(
+		 "libvsgpt_internal_volume_get_partition_values_by_identifier",
+		 vsgpt_test_internal_volume_get_partition_values_by_identifier,
+		 volume );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBVSGPT_DLL_IMPORT ) */
 
 		VSGPT_TEST_RUN_WITH_ARGS(
 		 "libvsgpt_volume_has_partition_with_identifier",

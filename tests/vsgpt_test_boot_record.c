@@ -350,6 +350,11 @@ int vsgpt_test_boot_record_read_data(
 	libvsgpt_boot_record_t *boot_record = NULL;
 	int result                          = 0;
 
+#if defined( HAVE_VSGPT_TEST_MEMORY )
+	int number_of_malloc_fail_tests     = 12;
+	int test_number                     = 0;
+#endif
+
 	/* Initialize test
 	 */
 	result = libvsgpt_boot_record_initialize(
@@ -480,39 +485,42 @@ int vsgpt_test_boot_record_read_data(
 
 #if defined( HAVE_VSGPT_TEST_MEMORY )
 
-	/* Test libvsgpt_boot_record_read_data with malloc failing in libvsgpt_partition_entry_initialize
+	/* Test libvsgpt_boot_record_read_data with malloc failing
 	 */
-	vsgpt_test_malloc_attempts_before_fail = 0;
-
-	result = libvsgpt_boot_record_read_data(
-	          boot_record,
-	          vsgpt_test_boot_record_data1,
-	          512,
-	          &error );
-
-	if( vsgpt_test_malloc_attempts_before_fail != -1 )
+	for( test_number = 0;
+	     test_number < number_of_malloc_fail_tests;
+	     test_number++ )
 	{
-		vsgpt_test_malloc_attempts_before_fail = -1;
-	}
-	else
-	{
-		VSGPT_TEST_ASSERT_EQUAL_INT(
-		 "result",
-		 result,
-		 -1 );
+		vsgpt_test_malloc_attempts_before_fail = test_number;
 
-		VSGPT_TEST_ASSERT_IS_NOT_NULL(
-		 "error",
-		 error );
+		result = libvsgpt_boot_record_read_data(
+		          boot_record,
+		          vsgpt_test_boot_record_data1,
+		          512,
+		          &error );
 
-		libcerror_error_free(
-		 &error );
+		if( vsgpt_test_malloc_attempts_before_fail != -1 )
+		{
+			vsgpt_test_malloc_attempts_before_fail = -1;
+		}
+		else
+		{
+			VSGPT_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			VSGPT_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+		}
 	}
 #endif /* defined( HAVE_VSGPT_TEST_MEMORY ) */
 
 /* TODO test with libvsgpt_partition_entry_read_data failing */
-
-/* TODO test with libcdata_array_append_entry failing */
 
 	/* Clean up
 	 */

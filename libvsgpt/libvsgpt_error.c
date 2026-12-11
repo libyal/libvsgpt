@@ -77,7 +77,7 @@ int libvsgpt_error_sprint(
  */
 int libvsgpt_error_backtrace_fprint(
      libvsgpt_error_t *error,
-      FILE *stream )
+     FILE *stream )
 {
 	int print_count = 0;
 

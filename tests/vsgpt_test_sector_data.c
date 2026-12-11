@@ -469,6 +469,26 @@ int vsgpt_test_sector_data_read_file_io_handle(
 	libcerror_error_free(
 	 &error );
 
+	/* Test reading sector data that extends beyond the end of the file
+	 */
+	result = libvsgpt_sector_data_read_file_io_handle(
+	          sector_data,
+	          file_io_handle,
+	          1,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	/* Clean up file IO handle
 	 */
 	result = vsgpt_test_close_file_io_handle(
@@ -483,8 +503,6 @@ int vsgpt_test_sector_data_read_file_io_handle(
 	VSGPT_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
-
-/* TODO test data too small */
 
 	/* Clean up
 	 */

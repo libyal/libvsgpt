@@ -1971,7 +1971,7 @@ int libvsgpt_internal_volume_read_mbr_partition_entries(
 		{
 /* TODO do bytes per sector check for known volume types and GPT */
 
-#ifdef TODO
+#if defined( TODO )
 			if( libvsgpt_partition_values_initialize(
 			     &partition_values,
 			     error ) != 1 )
@@ -2008,7 +2008,7 @@ int libvsgpt_internal_volume_read_mbr_partition_entries(
 				goto on_error;
 			}
 			partition_values = NULL;
-#endif /* TODO */
+#endif /* defined( TODO ) */
 		}
 	}
 	if( extended_partition_record != NULL )
