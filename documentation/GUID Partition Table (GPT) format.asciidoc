@@ -58,7 +58,7 @@ A GUID Partition Table (GPT) volume consists of:
 * A protective or hybrid Master Boot Record (MBR) stored in block (LBA) 0
 * A GPT partition table header stored in block (LBA) 1
 * GPT partition entries stored in blocks (LBA) 2 - 33
-* paritions area
+* partitions area
 ** GPT partitions
 ** MBR partitions if hybrid MBR/GPT
 * backup GPT partition entries (typically stored the blocks (LBA) before the last block -33 - -2)
@@ -99,7 +99,7 @@ The GPT partition table header is 92 bytes of size and consists of:
 | 12 | 4 | 92 | Header data size +
 This value contains the size of the GPT partition table header data
 | 16 | 4 | | Header data checksum +
-Contains a CRC-32 with polynominal 0x04c11db7 and initial value of 0 of the header data with the header data checksum set to 0
+Contains a CRC-32 with polynomial 0x04c11db7 and initial value of 0 of the header data with the header data checksum set to 0
 | 20 | 4 | 0 | [yellow-background]*Unknown (Reserved)*
 | 24 | 8 | | Partition header block number (LBA)
 | 32 | 8 | | Backup partition header block number (LBA)
