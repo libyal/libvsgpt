@@ -395,11 +395,11 @@ int libvsgpt_check_volume_signature_file_io_handle(
 	while( file_offset <= 4096 )
 	{
 		read_count = libbfio_handle_read_buffer_at_offset(
-			      file_io_handle,
-			      signature,
-			      8,
-			      file_offset,
-			      error );
+		              file_io_handle,
+		              signature,
+		              8,
+		              file_offset,
+		              error );
 
 		if( read_count == -1 )
 		{

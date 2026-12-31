@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "vsgpt_test_function_hooks.h"
 #include "vsgpt_test_libcerror.h"
 #include "vsgpt_test_libvsgpt.h"
 #include "vsgpt_test_macros.h"
@@ -70,9 +71,60 @@ int vsgpt_test_notify_set_stream(
 	 "error",
 	 error );
 
+#if defined( VSGPT_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_set failure */
+	result = libvsgpt_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	vsgpt_test_fclose_attempts_before_fail = 0;
+
+	result = libvsgpt_notify_set_stream(
+	          NULL,
+	          &error );
+
+	if( vsgpt_test_fclose_attempts_before_fail != -1 )
+	{
+		vsgpt_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VSGPT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libvsgpt_notify_stream_close(
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( VSGPT_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -175,9 +227,59 @@ int vsgpt_test_notify_stream_close(
 	 "error",
 	 error );
 
+#if defined( VSGPT_TEST_FUNCTION_HOOKS )
 	/* Test error cases
 	 */
-/* TODO test libcnotify_stream_close failure */
+	result = libvsgpt_notify_stream_open(
+	          "notify_stream.log",
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	vsgpt_test_fclose_attempts_before_fail = 0;
+
+	result = libvsgpt_notify_stream_close(
+	          &error );
+
+	if( vsgpt_test_fclose_attempts_before_fail != -1 )
+	{
+		vsgpt_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VSGPT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Close the stream left open by the failed close attempt
+	 */
+	result = libvsgpt_notify_stream_close(
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( VSGPT_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 

@@ -245,10 +245,6 @@ void vsgpttools_getopt_wrapped_fprint(
 
 				break;
 			}
-			if( word_offset <= line_offset )
-			{
-				break;
-			}
 			next_word_offset++;
 
 			word_offset = next_word_offset;
@@ -293,7 +289,7 @@ void vsgpttools_getopt_usage_fprint(
       const vsgpttools_option_t *options,
       int number_of_options )
 {
-	const vsgpttools_option_t *option   = NULL;
+	const vsgpttools_option_t *option  = NULL;
 	size_t description_length          = 0;
 	size_t largest_string_length       = 0;
 	size_t line_length                 = 0;
@@ -538,8 +534,8 @@ int vsgpttools_getopt_get_options_string(
      size_t options_string_size )
 {
 	const vsgpttools_option_t *option = NULL;
-	size_t options_string_index      = 0;
-	int option_index                 = 0;
+	size_t options_string_index       = 0;
+	int option_index                  = 0;
 
 	if( options == NULL )
 	{

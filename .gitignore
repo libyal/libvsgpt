@@ -149,6 +149,7 @@ stamp-h[1-9]
 /tests/vsgpt_test_boot_record
 /tests/vsgpt_test_checksum
 /tests/vsgpt_test_chs_address
+/tests/vsgpt_test_debug
 /tests/vsgpt_test_error
 /tests/vsgpt_test_io_handle
 /tests/vsgpt_test_mbr_partition_entry
@@ -162,6 +163,7 @@ stamp-h[1-9]
 /tests/vsgpt_test_section_values
 /tests/vsgpt_test_sector_data
 /tests/vsgpt_test_support
+/tests/vsgpt_test_tools_getopt
 /tests/vsgpt_test_tools_info_handle
 /tests/vsgpt_test_tools_output
 /tests/vsgpt_test_tools_signal

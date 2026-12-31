@@ -59,9 +59,9 @@ int libvsgpt_debug_print_guid_value(
      uint32_t string_format_flags,
      libcerror_error_t **error )
 {
-        system_character_t guid_string[ 48 ];
+	system_character_t guid_string[ 48 ];
 
-        libfguid_identifier_t *guid = NULL;
+	libfguid_identifier_t *guid = NULL;
 	static char *function       = "libvsgpt_debug_print_guid_value";
 
 	if( libfguid_identifier_initialize(
@@ -168,18 +168,18 @@ int libvsgpt_debug_print_utf16_string_value(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libuna_utf16_string_size_from_utf16_stream(
-		  byte_stream,
-		  byte_stream_size,
-		  byte_order,
-		  &string_size,
-		  error );
+	          byte_stream,
+	          byte_stream_size,
+	          byte_order,
+	          &string_size,
+	          error );
 #else
 	result = libuna_utf8_string_size_from_utf16_stream(
-		  byte_stream,
-		  byte_stream_size,
-		  byte_order,
-		  &string_size,
-		  error );
+	          byte_stream,
+	          byte_stream_size,
+	          byte_order,
+	          &string_size,
+	          error );
 #endif
 	if( result != 1 )
 	{
@@ -220,20 +220,20 @@ int libvsgpt_debug_print_utf16_string_value(
 	}
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
 	result = libuna_utf16_string_copy_from_utf16_stream(
-		  (libuna_utf16_character_t *) string,
-		  string_size,
-		  byte_stream,
-		  byte_stream_size,
-		  byte_order,
-		  error );
+	          (libuna_utf16_character_t *) string,
+	          string_size,
+	          byte_stream,
+	          byte_stream_size,
+	          byte_order,
+	          error );
 #else
 	result = libuna_utf8_string_copy_from_utf16_stream(
-		  (libuna_utf8_character_t *) string,
-		  string_size,
-		  byte_stream,
-		  byte_stream_size,
-		  byte_order,
-		  error );
+	          (libuna_utf8_character_t *) string,
+	          string_size,
+	          byte_stream,
+	          byte_stream_size,
+	          byte_order,
+	          error );
 #endif
 	if( result != 1 )
 	{

@@ -39,6 +39,7 @@ check_PROGRAMS = \
 	vsgpt_test_boot_record \
 	vsgpt_test_checksum \
 	vsgpt_test_chs_address \
+	vsgpt_test_debug \
 	vsgpt_test_error \
 	vsgpt_test_io_handle \
 	vsgpt_test_mbr_partition_entry \
@@ -52,6 +53,7 @@ check_PROGRAMS = \
 	vsgpt_test_section_values \
 	vsgpt_test_sector_data \
 	vsgpt_test_support \
+	vsgpt_test_tools_getopt \
 	vsgpt_test_tools_info_handle \
 	vsgpt_test_tools_output \
 	vsgpt_test_tools_signal \
@@ -101,6 +103,33 @@ vsgpt_test_chs_address_LDADD = \
 	../libvsgpt/libvsgpt.la \
 	@LIBCERROR_LIBADD@
 
+vsgpt_test_debug_SOURCES = \
+	vsgpt_test_debug.c \
+	vsgpt_test_functions.c vsgpt_test_functions.h \
+	vsgpt_test_libbfio.h \
+	vsgpt_test_libcerror.h \
+	vsgpt_test_libclocale.h \
+	vsgpt_test_libcnotify.h \
+	vsgpt_test_libuna.h \
+	vsgpt_test_libvsgpt.h \
+	vsgpt_test_macros.h \
+	vsgpt_test_memory.c vsgpt_test_memory.h \
+	vsgpt_test_unused.h
+
+vsgpt_test_debug_LDADD = \
+	@LIBBFIO_LIBADD@ \
+	@LIBCPATH_LIBADD@ \
+	@LIBCFILE_LIBADD@ \
+	@LIBUNA_LIBADD@ \
+	@LIBCSPLIT_LIBADD@ \
+	@LIBCNOTIFY_LIBADD@ \
+	@LIBCLOCALE_LIBADD@ \
+	@LIBCDATA_LIBADD@ \
+	../libvsgpt/libvsgpt.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
+
 vsgpt_test_error_SOURCES = \
 	vsgpt_test_error.c \
 	vsgpt_test_libvsgpt.h \
@@ -147,6 +176,7 @@ vsgpt_test_mbr_partition_type_LDADD = \
 	@LIBCERROR_LIBADD@
 
 vsgpt_test_notify_SOURCES = \
+	vsgpt_test_function_hooks.c vsgpt_test_function_hooks.h \
 	vsgpt_test_libcerror.h \
 	vsgpt_test_libvsgpt.h \
 	vsgpt_test_macros.h \
@@ -161,7 +191,7 @@ vsgpt_test_partition_SOURCES = \
 	vsgpt_test_extern.h \
 	vsgpt_test_functions.c vsgpt_test_functions.h \
 	vsgpt_test_libbfio.h \
-	vsgpt_test_libvsgpt.h \
+	vsgpt_test_libcerror.h \
 	vsgpt_test_libvsgpt.h \
 	vsgpt_test_macros.h \
 	vsgpt_test_memory.c vsgpt_test_memory.h \
@@ -297,6 +327,17 @@ vsgpt_test_support_LDADD = \
 	../libvsgpt/libvsgpt.la \
 	@LIBCERROR_LIBADD@
 
+vsgpt_test_tools_getopt_SOURCES = \
+	../vsgpttools/vsgpttools_getopt.c ../vsgpttools/vsgpttools_getopt.h \
+	vsgpt_test_macros.h \
+	vsgpt_test_tools_getopt.c \
+	vsgpt_test_unused.h
+
+vsgpt_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	../libvsgpt/libvsgpt.la \
+	@LIBCERROR_LIBADD@
+
 vsgpt_test_tools_info_handle_SOURCES = \
 	../vsgpttools/info_handle.c ../vsgpttools/info_handle.h \
 	vsgpt_test_libcerror.h \
@@ -325,6 +366,7 @@ vsgpt_test_tools_output_LDADD = \
 
 vsgpt_test_tools_signal_SOURCES = \
 	../vsgpttools/vsgpttools_signal.c ../vsgpttools/vsgpttools_signal.h \
+	vsgpt_test_function_hooks.c vsgpt_test_function_hooks.h \
 	vsgpt_test_libcerror.h \
 	vsgpt_test_macros.h \
 	vsgpt_test_tools_signal.c \

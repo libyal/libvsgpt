@@ -35,7 +35,7 @@
 enum LIBVSGPT_ENDIAN
 {
 	LIBVSGPT_ENDIAN_BIG		= (int) 'b',
-	LIBVSGPT_ENDIAN_LITTLE		= (int) 'l',
+	LIBVSGPT_ENDIAN_LITTLE		= (int) 'l'
 };
 
 /* The access flags definitions
@@ -46,16 +46,22 @@ enum LIBVSGPT_ENDIAN
 enum LIBVSGPT_ACCESS_FLAGS
 {
 	LIBVSGPT_ACCESS_FLAG_READ	= 0x01,
-/* Reserved: not supported yet */
+
+	/* Reserved: not supported yet
+	 */
 	LIBVSGPT_ACCESS_FLAG_WRITE	= 0x02
 };
 
 /* The file access macros
  */
 #define LIBVSGPT_OPEN_READ		( LIBVSGPT_ACCESS_FLAG_READ )
-/* Reserved: not supported yet */
+
+/* Reserved: not supported yet
+ */
 #define LIBVSGPT_OPEN_WRITE		( LIBVSGPT_ACCESS_FLAG_WRITE )
-/* Reserved: not supported yet */
+
+/* Reserved: not supported yet
+ */
 #define LIBVSGPT_OPEN_READ_WRITE	( LIBVSGPT_ACCESS_FLAG_READ | LIBVSGPT_ACCESS_FLAG_WRITE )
 
 #endif /* !defined( _LIBVSGPT_DEFINITIONS_H ) */

@@ -84,7 +84,12 @@ int libvsgpt_section_values_initialize(
 		 "%s: unable to clear section values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *section_values );
+
+		*section_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

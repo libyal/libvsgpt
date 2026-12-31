@@ -94,7 +94,12 @@ int libvsgpt_partition_entry_initialize(
 		 "%s: unable to clear partition entry.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *partition_entry );
+
+		*partition_entry = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

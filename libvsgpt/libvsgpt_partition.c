@@ -108,7 +108,10 @@ int libvsgpt_partition_initialize(
 		 "%s: unable to clear partition.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 internal_partition );
+
+		return( -1 );
 	}
 	if( libvsgpt_partition_values_get_size(
 	     partition_values,
@@ -830,11 +833,11 @@ ssize_t libvsgpt_partition_read_buffer(
 	}
 #endif
 	read_count = libvsgpt_internal_partition_read_buffer_from_file_io_handle(
-		      internal_partition,
-		      internal_partition->file_io_handle,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_partition,
+	              internal_partition->file_io_handle,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -923,11 +926,11 @@ ssize_t libvsgpt_partition_read_buffer_at_offset(
 		goto on_error;
 	}
 	read_count = libvsgpt_internal_partition_read_buffer_from_file_io_handle(
-		      internal_partition,
-		      internal_partition->file_io_handle,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_partition,
+	              internal_partition->file_io_handle,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{

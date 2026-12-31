@@ -67,9 +67,9 @@ DISTCLEANFILES = \
 	config.log \
 	libvsgpt.pc \
 	libvsgpt.spec \
+	po/Makevars \
 	Makefile \
-	Makefile.in \
-	po/Makevars
+	Makefile.in
 
 pkgconfigdir = $(libdir)/pkgconfig
 
@@ -78,6 +78,9 @@ pkgconfig_DATA = \
 
 check-build: all
 	cd $(srcdir)/tests && $(MAKE) check-build $(AM_MAKEFLAGS)
+
+clean-local:
+	find . \( -name '*.gcda' -o -name '*.gcno' -o -name '*.gcov' \) -exec rm -f {} +
 
 libtool: @LIBTOOL_DEPS@
 	cd $(srcdir) && $(SHELL) ./config.status --recheck

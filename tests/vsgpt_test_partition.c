@@ -175,7 +175,8 @@ int vsgpt_test_partition_initialize(
 	libcerror_error_free(
 	 &error );
 
-/* TODO test libvsgpt_partition_values_get_size failing */
+	/* TODO test libvsgpt_partition_values_get_size failing
+	 */
 
 #if defined( HAVE_VSGPT_TEST_MEMORY )
 

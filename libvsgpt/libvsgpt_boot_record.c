@@ -237,14 +237,15 @@ int libvsgpt_boot_record_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_UNSUPPORTED_VALUE,
-		 "%s: invalid boot signature: 0x%02" PRIx8 " 0x%02", PRIx8 ".",
+		 "%s: invalid boot signature: 0x%02" PRIx8 " 0x%02" PRIx8 ".",
 		 function,
 		 ( (vsgpt_boot_record_classical_t *) data )->boot_signature[ 0 ],
 		 ( (vsgpt_boot_record_classical_t *) data )->boot_signature[ 1 ] );
 
 		goto on_error;
 	}
-/* TODO make conditional */
+	/* TODO make conditional
+	 */
 	byte_stream_copy_to_uint32_little_endian(
 	 ( (vsgpt_boot_record_modern_t *) data )->disk_identity,
 	 boot_record->disk_identity );

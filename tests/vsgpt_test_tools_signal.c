@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "vsgpt_test_function_hooks.h"
 #include "vsgpt_test_libcerror.h"
 #include "vsgpt_test_macros.h"
 #include "vsgpt_test_unused.h"
@@ -75,7 +76,8 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for vsgpttools_signal_initialize_memory_debug */
+	/* TODO add tests for vsgpttools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
@@ -123,6 +125,35 @@ int vsgpt_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( VSGPT_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	vsgpt_test_signal_attempts_before_fail = 0;
+
+	result = vsgpttools_signal_attach(
+	          vsgpt_test_tools_signal_handler_function,
+	          &error );
+
+	if( vsgpt_test_signal_attempts_before_fail != -1 )
+	{
+		vsgpt_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VSGPT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( VSGPT_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -156,6 +187,47 @@ int vsgpt_test_tools_signal_detach(
 	VSGPT_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+#if !defined( WINAPI ) && defined( VSGPT_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	vsgpt_test_signal_attempts_before_fail = 0;
+
+	result = vsgpttools_signal_detach(
+	          &error );
+
+	if( vsgpt_test_signal_attempts_before_fail != -1 )
+	{
+		vsgpt_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		VSGPT_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		VSGPT_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = vsgpttools_signal_detach(
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	VSGPT_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( VSGPT_TEST_FUNCTION_HOOKS ) */
 
 	return( 1 );
 
@@ -191,7 +263,8 @@ int main(
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for vsgpttools_signal_initialize_memory_debug */
+	/* TODO add tests for vsgpttools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 

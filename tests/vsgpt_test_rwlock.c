@@ -56,8 +56,8 @@ int pthread_rwlock_init(
 	if( vsgpt_test_real_pthread_rwlock_init == NULL )
 	{
 		vsgpt_test_real_pthread_rwlock_init = dlsym(
-		                                                        RTLD_NEXT,
-		                                                        "pthread_rwlock_init" );
+		                                       RTLD_NEXT,
+		                                       "pthread_rwlock_init" );
 
 		if( vsgpt_test_real_pthread_rwlock_init == NULL )
 		{
@@ -97,8 +97,8 @@ int pthread_rwlock_destroy(
 	if( vsgpt_test_real_pthread_rwlock_destroy == NULL )
 	{
 		vsgpt_test_real_pthread_rwlock_destroy = dlsym(
-		                                                           RTLD_NEXT,
-		                                                           "pthread_rwlock_destroy" );
+		                                          RTLD_NEXT,
+		                                          "pthread_rwlock_destroy" );
 
 		if( vsgpt_test_real_pthread_rwlock_destroy == NULL )
 		{
@@ -135,8 +135,8 @@ int pthread_rwlock_rdlock(
 	if( vsgpt_test_real_pthread_rwlock_rdlock == NULL )
 	{
 		vsgpt_test_real_pthread_rwlock_rdlock = dlsym(
-		                                                          RTLD_NEXT,
-		                                                          "pthread_rwlock_rdlock" );
+		                                         RTLD_NEXT,
+		                                         "pthread_rwlock_rdlock" );
 
 		if( vsgpt_test_real_pthread_rwlock_rdlock == NULL )
 		{
@@ -173,8 +173,8 @@ int pthread_rwlock_wrlock(
 	if( vsgpt_test_real_pthread_rwlock_wrlock == NULL )
 	{
 		vsgpt_test_real_pthread_rwlock_wrlock = dlsym(
-		                                                          RTLD_NEXT,
-		                                                          "pthread_rwlock_wrlock" );
+		                                         RTLD_NEXT,
+		                                         "pthread_rwlock_wrlock" );
 
 		if( vsgpt_test_real_pthread_rwlock_wrlock == NULL )
 		{
@@ -213,8 +213,8 @@ int pthread_rwlock_unlock(
 	if( vsgpt_test_real_pthread_rwlock_unlock == NULL )
 	{
 		vsgpt_test_real_pthread_rwlock_unlock = dlsym(
-		                                                          RTLD_NEXT,
-		                                                          "pthread_rwlock_unlock" );
+		                                         RTLD_NEXT,
+		                                         "pthread_rwlock_unlock" );
 
 		if( vsgpt_test_real_pthread_rwlock_unlock == NULL )
 		{

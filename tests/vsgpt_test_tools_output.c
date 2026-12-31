@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <narrow_string.h>
 #include <types.h>
 
 #include <stdio.h>
@@ -48,6 +49,8 @@ int vsgpt_test_tools_output_initialize(
 	libcerror_error_t *error = NULL;
 	int result               = 0;
 
+	/* Test regular cases
+	 */
 	result = vsgpttools_output_initialize(
 	          _IONBF,
 	          &error );
@@ -61,6 +64,24 @@ int vsgpt_test_tools_output_initialize(
 	 "error",
 	 error );
 
+	/* Test error cases
+	 */
+	result = vsgpttools_output_initialize(
+	          -1,
+	          &error );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
 	return( 1 );
 
 on_error:
@@ -68,6 +89,202 @@ on_error:
 	{
 		libcerror_error_free(
 		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the vsgpttools_output_copyright_fprint function
+ * Returns 1 if successful or 0 if not
+ */
+int vsgpt_test_tools_output_copyright_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream = NULL;
+	size_t read_count = 0;
+	int result        = 0;
+
+	/* Test error cases
+	 * The function should return without printing anything
+	 */
+	vsgpttools_output_copyright_fprint(
+	 NULL );
+
+	/* Test printing the copyright information
+	 */
+	file_stream = tmpfile();
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	vsgpttools_output_copyright_fprint(
+	 file_stream );
+
+	rewind(
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	VSGPT_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	return( 0 );
+}
+
+/* Tests the vsgpttools_output_version_fprint and vsgpttools_output_version_detailed_fprint functions
+ * Returns 1 if successful or 0 if not
+ */
+int vsgpt_test_tools_output_version_fprint(
+     void )
+{
+	char buffer[ 512 ];
+
+	FILE *file_stream  = NULL;
+	size_t read_count  = 0;
+	int compare_result = 0;
+	int result         = 0;
+
+	/* Test error cases
+	 * The functions should return without printing anything
+	 */
+	vsgpttools_output_version_fprint(
+	 NULL,
+	 "vsgpttest" );
+
+	vsgpttools_output_version_fprint(
+	 stdout,
+	 NULL );
+
+	vsgpttools_output_version_detailed_fprint(
+	 NULL,
+	 "vsgpttest" );
+
+	vsgpttools_output_version_detailed_fprint(
+	 stdout,
+	 NULL );
+
+	/* Test printing the version information
+	 */
+	file_stream = tmpfile();
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	vsgpttools_output_version_fprint(
+	 file_stream,
+	 "vsgpttest" );
+
+	rewind(
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	VSGPT_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	compare_result = narrow_string_compare(
+	                  buffer,
+	                  "vsgpttest",
+	                  9 );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "compare_result",
+	 compare_result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test printing the detailed version information
+	 */
+	file_stream = tmpfile();
+
+	VSGPT_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	vsgpttools_output_version_detailed_fprint(
+	 file_stream,
+	 "vsgpttest" );
+
+	rewind(
+	 file_stream );
+
+	read_count = file_stream_read(
+	              file_stream,
+	              buffer,
+	              sizeof( buffer ) );
+
+	VSGPT_TEST_ASSERT_GREATER_THAN_INT(
+	 "read_count",
+	 (int) read_count,
+	 0 );
+
+	compare_result = narrow_string_compare(
+	                  buffer,
+	                  "vsgpttest",
+	                  9 );
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "compare_result",
+	 compare_result,
+	 0 );
+
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	VSGPT_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
 	}
 	return( 0 );
 }
@@ -89,17 +306,18 @@ int main(
 
 	VSGPT_TEST_RUN(
 	 "vsgpttools_output_initialize",
-	 vsgpt_test_tools_output_initialize )
+	 vsgpt_test_tools_output_initialize );
 
-	/* TODO add tests for vsgpttools_output_copyright_fprint */
+	VSGPT_TEST_RUN(
+	 "vsgpttools_output_copyright_fprint",
+	 vsgpt_test_tools_output_copyright_fprint );
 
-	/* TODO add tests for vsgpttools_output_version_fprint */
-
-	/* TODO add tests for vsgpttools_output_version_detailed_fprint */
+	VSGPT_TEST_RUN(
+	 "vsgpttools_output_version_fprint",
+	 vsgpt_test_tools_output_version_fprint );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

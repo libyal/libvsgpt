@@ -28,7 +28,6 @@
 #include "libvsgpt_boot_record.h"
 #include "libvsgpt_debug.h"
 #include "libvsgpt_definitions.h"
-#include "libvsgpt_volume.h"
 #include "libvsgpt_io_handle.h"
 #include "libvsgpt_libbfio.h"
 #include "libvsgpt_libcerror.h"
@@ -41,6 +40,7 @@
 #include "libvsgpt_partition_values.h"
 #include "libvsgpt_section_values.h"
 #include "libvsgpt_types.h"
+#include "libvsgpt_volume.h"
 
 /* Creates a volume
  * Make sure the value volume is referencing, is set to NULL
@@ -802,7 +802,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -877,7 +877,8 @@ int libvsgpt_volume_close(
 			}
 		}
 	}
-#endif
+#endif /* defined( HAVE_DEBUG_OUTPUT ) */
+
 	if( internal_volume->file_io_handle_opened_in_library != 0 )
 	{
 		if( libbfio_handle_close(
@@ -1236,7 +1237,7 @@ int libvsgpt_internal_volume_read_partition_table_headers(
 	if( libcnotify_verbose != 0 )
 	{
 		libcnotify_printf(
-		 "%s: bytes per sector\t: %" PRIzd ".\n",
+		 "%s: bytes per sector\t: %" PRIzu ".\n",
 		 function,
 		 internal_volume->io_handle->bytes_per_sector );
 
@@ -1500,7 +1501,8 @@ int libvsgpt_internal_volume_read_partition_entries(
      off64_t file_offset,
      libcerror_error_t **error )
 {
-	uint8_t *empty_partition_type[ 16 ]           = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+	uint8_t empty_partition_type[ 16 ]            = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+
 	libvsgpt_partition_entry_t *partition_entry   = NULL;
 	libvsgpt_partition_values_t *partition_values = NULL;
 	uint8_t *partition_entries_data               = NULL;
@@ -1685,7 +1687,8 @@ int libvsgpt_internal_volume_read_partition_entries(
 
 			goto on_error;
 		}
-/* TODO refactor to libvsgtp_partition_values_copy_from_partition_entry */
+		/* TODO refactor to libvsgpt_partition_values_copy_from_partition_entry
+		 */
 		if( memory_copy(
 		     partition_values->type_identifier,
 		     partition_entry->type_identifier,
@@ -1921,10 +1924,10 @@ int libvsgpt_internal_volume_read_mbr_partition_entries(
 				goto on_error;
 			}
 			result = libvsgpt_boot_record_read_file_io_handle(
-				  extended_partition_record,
-				  file_io_handle,
-				  extended_partition_record_offset,
-				  error );
+			          extended_partition_record,
+			          file_io_handle,
+			          extended_partition_record_offset,
+			          error );
 
 			/* Linux fdisk supports sector sizes of: 512, 1024, 2048, 4096
 			 */
@@ -1950,10 +1953,10 @@ int libvsgpt_internal_volume_read_mbr_partition_entries(
 				}
 #endif
 				result = libvsgpt_boot_record_read_file_io_handle(
-					  extended_partition_record,
-					  file_io_handle,
-					  extended_partition_record_offset,
-					  error );
+				          extended_partition_record,
+				          file_io_handle,
+				          extended_partition_record_offset,
+				          error );
 			}
 			if( result != 1 )
 			{
@@ -1969,7 +1972,8 @@ int libvsgpt_internal_volume_read_mbr_partition_entries(
 		}
 		else
 		{
-/* TODO do bytes per sector check for known volume types and GPT */
+			/* TODO do bytes per sector check for known volume types and GPT
+			 */
 
 #if defined( TODO )
 			if( libvsgpt_partition_values_initialize(
@@ -1990,7 +1994,8 @@ int libvsgpt_internal_volume_read_mbr_partition_entries(
 			partition_values->offset = first_extended_boot_record_offset + ( (off64_t) partition_entry->start_address_lba * (off64_t) internal_volume->io_handle->bytes_per_sector );
 			partition_values->size   = (size64_t) partition_entry->number_of_sectors * (size64_t) internal_volume->io_handle->bytes_per_sector;
 
-/* TODO offset and size sanity check */
+			/* TODO offset and size sanity check
+			 */
 
 			if( libcdata_array_append_entry(
 			     internal_volume->partitions,

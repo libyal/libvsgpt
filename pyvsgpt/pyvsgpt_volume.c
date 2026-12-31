@@ -28,7 +28,6 @@
 
 #include "pyvsgpt_error.h"
 #include "pyvsgpt_file_object_io_handle.h"
-#include "pyvsgpt_volume.h"
 #include "pyvsgpt_libbfio.h"
 #include "pyvsgpt_libcerror.h"
 #include "pyvsgpt_libvsgpt.h"
@@ -36,6 +35,7 @@
 #include "pyvsgpt_partitions.h"
 #include "pyvsgpt_python.h"
 #include "pyvsgpt_unused.h"
+#include "pyvsgpt_volume.h"
 
 #if !defined( LIBVSGPT_HAVE_BFIO )
 
@@ -532,7 +532,8 @@ PyObject *pyvsgpt_volume_open(
 
 		Py_DecRef(
 		 utf8_string_object );
-#endif
+#endif /* defined( HAVE_WIDE_SYSTEM_CHARACTER ) */
+
 		if( result != 1 )
 		{
 			pyvsgpt_error_raise(

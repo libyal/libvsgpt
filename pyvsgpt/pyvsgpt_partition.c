@@ -27,8 +27,8 @@
 #endif
 
 #include "pyvsgpt_error.h"
-#include "pyvsgpt_integer.h"
 #include "pyvsgpt_guid.h"
+#include "pyvsgpt_integer.h"
 #include "pyvsgpt_libcerror.h"
 #include "pyvsgpt_libvsgpt.h"
 #include "pyvsgpt_partition.h"
@@ -894,7 +894,7 @@ PyObject *pyvsgpt_partition_seek_offset(
 
 	Py_END_ALLOW_THREADS
 
- 	if( offset == -1 )
+	if( offset == -1 )
 	{
 		pyvsgpt_error_raise(
 		 error,

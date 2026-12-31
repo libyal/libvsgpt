@@ -128,10 +128,10 @@ void vsgpttools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBVSGPT_VERSION_STRING );
 }
 
@@ -149,10 +149,10 @@ void vsgpttools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libvsgpt %s",
-         program,
+	 program,
 	 LIBVSGPT_VERSION_STRING,
 	 LIBVSGPT_VERSION_STRING );
 
@@ -166,7 +166,7 @@ void vsgpttools_output_version_detailed_fprint(
 	 ", libbfio %s",
 	 LIBBFIO_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

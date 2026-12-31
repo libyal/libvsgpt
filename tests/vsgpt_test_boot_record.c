@@ -520,7 +520,8 @@ int vsgpt_test_boot_record_read_data(
 	}
 #endif /* defined( HAVE_VSGPT_TEST_MEMORY ) */
 
-/* TODO test with libvsgpt_partition_entry_read_data failing */
+	/* TODO test with libvsgpt_partition_entry_read_data failing
+	 */
 
 	/* Clean up
 	 */

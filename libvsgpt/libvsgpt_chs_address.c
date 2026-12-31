@@ -86,7 +86,12 @@ int libvsgpt_chs_address_initialize(
 		 "%s: unable to clear CHS address.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *chs_address );
+
+		*chs_address = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 

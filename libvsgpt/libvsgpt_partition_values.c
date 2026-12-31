@@ -84,7 +84,12 @@ int libvsgpt_partition_values_initialize(
 		 "%s: unable to clear partition values.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *partition_values );
+
+		*partition_values = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
